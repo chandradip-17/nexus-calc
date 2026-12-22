@@ -12,6 +12,13 @@ const CSP = [
   "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
   "connect-src 'self' data: blob:", "worker-src 'self' blob:", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ')
+/** Sent with every page and reply. The Vercel build reads these too, so both hosts stay the same. */
+export const SECURITY: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=()',
+  'Content-Security-Policy': CSP,
+}
 
 const Chat = z.object({
   messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().min(1).max(6000) })).min(1).max(30).refine((m) => m[m.length - 1]?.role === 'user' && m[0]?.role === 'user', 'The conversation must start and end with the user.'),
@@ -51,10 +58,7 @@ export function createApp(o: AppOptions) {
   app.disable('x-powered-by')
   if (o.trustProxy) app.set('trust proxy', o.trustProxy)
   app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff')
-    res.setHeader('Referrer-Policy', 'no-referrer')
-    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=()')
-    if (o.csp) res.setHeader('Content-Security-Policy', CSP)
+    for (const [name, value] of Object.entries(SECURITY)) if (o.csp || name !== 'Content-Security-Policy') res.setHeader(name, value)
     next()
   })
   const api = express.Router()

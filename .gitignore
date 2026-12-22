@@ -5,3 +5,4 @@ public/ocr
 test-results
 playwright-report
 *.log
+.vercel

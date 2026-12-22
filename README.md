@@ -43,6 +43,14 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 Keys never reach the browser. The page talks only to this server. If you deploy it with a key, put a sign-in in front: the rate limit slows abuse but does not stop strangers spending your credit. The camera needs HTTPS anywhere except localhost.
 
+## Put it on Vercel
+
+Import the repository and deploy. `vercel.json` holds the settings, so nothing needs changing in the dashboard. The pages are served as files, and everything under `/api` (exchange rates and the assistant) runs as one function.
+
+To connect a language model, add the variables above under Settings, Environment Variables, then redeploy. Use a key there, since `ant auth login` only works on your own computer. `PORT`, `HOST` and `TRUST_PROXY` are not used on Vercel. The rate limit is counted separately by each running copy of the function, so treat it as a rough brake.
+
+To see exactly what Vercel will receive, run `npm run build`, then `node scripts/vercel.mjs`, and look in `.vercel/output`.
+
 ## How it stays honest
 
 1. **One parser.** Typed, tapped, spoken and photographed input all pass through one strict maths parser. `eval` is never used.
